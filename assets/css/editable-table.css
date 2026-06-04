@@ -1,0 +1,122 @@
+/*
+ * infodancer/ui — editable-table component (DRAFT, not yet released)
+ *
+ * Opt-in component stylesheet for the ui/editable-table partial. NOT loaded by
+ * base.css (which stays reset + tokens only); a consumer links it via
+ * DocumentData.ExtraCSS, or copies these rules. Lives in its own file because
+ * the root module's base.css deliberately owns no component classes — see
+ * CLAUDE.md. Preserved here as the shape the first consumer (OSG character
+ * inventory) settled on; finalize when the OSG campaign-override tables adopt it.
+ *
+ * All colours, spacing, and radii come from --app-* tokens so the table inherits
+ * any consumer palette with no overrides.
+ */
+
+.app-editable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.app-editable-table th,
+.app-editable-table td {
+  text-align: left;
+  padding: var(--app-space-xs) var(--app-space-sm);
+  border-bottom: 1px solid var(--app-color-border);
+  vertical-align: middle;
+}
+
+.app-editable-table thead th {
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--app-color-fg-muted);
+  border-bottom-width: 2px;
+}
+
+/* Numeric columns: right-aligned, tabular figures, shrink to content. */
+.app-editable-table .app-et-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.app-editable-table .app-et-num input {
+  text-align: right;
+}
+
+/* Inline-edit controls sit flush in the cell and fill it. */
+.app-editable-table input,
+.app-editable-table select,
+.app-editable-table textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: var(--app-space-xs);
+}
+
+/* Muted rows: inherited defaults, stored-away lines — tracked, de-emphasised. */
+.app-et-muted {
+  opacity: 0.6;
+}
+
+/* Provenance/badge pill (e.g. "custom" / "override"). */
+.app-et-badge {
+  display: inline-block;
+  padding-inline: var(--app-space-xs);
+  font-size: 0.72rem;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-color-border);
+  color: var(--app-color-fg-muted);
+}
+
+/* Row action cell. */
+.app-et-actions {
+  white-space: nowrap;
+  display: flex;
+  gap: var(--app-space-xs);
+  align-items: center;
+}
+.app-et-remove {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 1.1em;
+  line-height: 1;
+  color: var(--app-color-fg-muted);
+  padding: 0 var(--app-space-xs);
+}
+.app-et-remove:hover {
+  color: var(--app-color-danger);
+}
+
+.app-et-empty {
+  color: var(--app-color-fg-muted);
+  font-style: italic;
+}
+
+/* Add-row form: wrapping field row beneath the table. */
+.app-et-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--app-space-sm);
+  margin-block: var(--app-space);
+}
+.app-et-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--app-color-fg-muted);
+}
+
+/* Visually-hidden label (the Actions header). */
+.app-et-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

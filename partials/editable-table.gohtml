@@ -1,0 +1,92 @@
+{{- /*
+  editable-table.gohtml — DRAFT, the ui/editable-table partial. An htmx
+  inline-edit table driven by a ui.EditableTable. Renders the table and an
+  optional add-row form ONLY — the consumer owns the swap island
+  (`<section id="…">`) and returns it whole from its mutation handlers, so any
+  consumer-specific extras (a totals footer, filters) recompute in the same
+  swap. Every Save/Delete/Add control carries hx-target=.Target
+  hx-swap="outerHTML".
+
+  Not yet released — see editable-table.md and editable-table.go. The Hugo
+  (.html) variant is still TODO; finalize both when the OSG campaign-override
+  tables adopt this. Uses .app-et-* classes (assets/css/editable-table.css),
+  themed via --app-* tokens. Drop in with {{ template "ui/editable-table" . }}.
+*/ -}}
+{{ define "ui/editable-table" -}}
+{{- $t := . -}}
+<table class="app-editable-table">
+  <thead>
+    <tr>
+      {{- range .Columns }}
+      <th scope="col"{{ if .Numeric }} class="app-et-num"{{ end }}>{{ .Label }}</th>
+      {{- end }}
+      {{- if .Editable }}<th scope="col"><span class="app-et-sr">Actions</span></th>{{ end }}
+    </tr>
+  </thead>
+  <tbody>
+    {{- range $row := .Rows }}
+    <tr{{ if $row.Muted }} class="app-et-muted"{{ end }}>
+      {{- range $i, $col := $t.Columns }}
+      {{- $cell := index $row.Cells $i }}
+      <td{{ if $col.Numeric }} class="app-et-num"{{ end }}>
+        {{- if $t.Editable }}
+          {{- $kind := $cell.KindOr $col }}
+          {{- if eq $kind "static" }}{{ $cell.Display }}
+          {{- else if eq $kind "select" }}
+          <select name="{{ $col.Key }}" aria-label="{{ $col.Label }}">
+            {{- $cur := $cell.Current }}
+            {{- range $cell.OptionsOr $col }}<option value="{{ .Value }}"{{ if eq .Value $cur }} selected{{ end }}>{{ .Label }}</option>{{ end }}
+          </select>
+          {{- else if eq $kind "textarea" }}
+          <textarea name="{{ $col.Key }}" rows="1" aria-label="{{ $col.Label }}">{{ $cell.Value }}</textarea>
+          {{- else if eq $kind "number" }}
+          <input type="number" name="{{ $col.Key }}" value="{{ $cell.Value }}" aria-label="{{ $col.Label }}">
+          {{- else }}
+          <input name="{{ $col.Key }}" value="{{ $cell.Value }}" aria-label="{{ $col.Label }}">
+          {{- end }}
+        {{- else }}
+          {{- if $cell.Display }}{{ $cell.Display }}{{ else }}{{ $cell.Value }}{{ end }}
+          {{- if and (eq $i 0) $row.Badge }} <span class="app-et-badge">{{ $row.Badge }}</span>{{ end }}
+        {{- end }}
+      </td>
+      {{- end }}
+      {{- if $t.Editable }}
+      <td class="app-et-actions">
+        {{- with $row.EditURL }}
+        <button type="button" class="app-btn app-btn-secondary"
+                hx-post="{{ . }}" hx-include="closest tr"
+                hx-target="{{ $t.Target }}" hx-swap="outerHTML">Save</button>
+        {{- end }}
+        {{- with $row.DeleteURL }}
+        <button type="button" class="app-et-remove"
+                hx-post="{{ . }}" hx-target="{{ $t.Target }}" hx-swap="outerHTML"
+                {{- with $row.DeleteConfirm }} hx-confirm="{{ . }}"{{ end }} aria-label="Remove">&times;</button>
+        {{- end }}
+      </td>
+      {{- end }}
+    </tr>
+    {{- else }}
+    <tr><td colspan="{{ len .Columns }}" class="app-et-empty">{{ or .Empty "No rows yet." }}</td></tr>
+    {{- end }}
+  </tbody>
+</table>
+{{- if and .Editable .AddURL }}
+<form class="app-et-add" hx-post="{{ .AddURL }}" hx-target="{{ .Target }}" hx-swap="outerHTML">
+  <h3>{{ or .AddLabel "Add row" }}</h3>
+  {{- range .Columns }}{{ if not .NoAdd }}
+  <label>{{ .Label }}
+    {{- if eq .Kind "select" }}
+    <select name="{{ .Key }}">{{ range .Options }}<option value="{{ .Value }}">{{ .Label }}</option>{{ end }}</select>
+    {{- else if eq .Kind "textarea" }}
+    <textarea name="{{ .Key }}" rows="1"{{ with .AddPlaceholder }} placeholder="{{ . }}"{{ end }}></textarea>
+    {{- else if eq .Kind "number" }}
+    <input type="number" name="{{ .Key }}"{{ with .AddPlaceholder }} placeholder="{{ . }}"{{ end }}>
+    {{- else }}
+    <input name="{{ .Key }}"{{ with .AddPlaceholder }} placeholder="{{ . }}"{{ end }}>
+    {{- end }}
+  </label>
+  {{- end }}{{ end }}
+  <button type="submit" class="app-btn">{{ or .AddLabel "Add row" }}</button>
+</form>
+{{- end }}
+{{- end }}
